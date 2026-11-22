@@ -23,12 +23,14 @@ import {
   type PerformanceTimeRange,
 } from '@/domain/performanceAnalytics';
 import { calculateLongTermAnalyticsSummary } from '@/domain/longTermAnalytics';
+import { calculateChapterStudyTime } from '@/domain/chapterStudyTime';
 import { MockScoreTrendChart } from '@/components/analytics/MockScoreTrendChart';
 import { AccuracyTrendChart } from '@/components/analytics/AccuracyTrendChart';
 import { SubjectBreakdownChart } from '@/components/analytics/SubjectBreakdownChart';
 import { CumulativeVolumeChart } from '@/components/analytics/CumulativeVolumeChart';
 import { StudyVelocityChart } from '@/components/analytics/StudyVelocityChart';
 import { SubjectTimeDistributionChart } from '@/components/analytics/SubjectTimeDistributionChart';
+import { ChapterStudyTimeBreakdown } from '@/components/analytics/ChapterStudyTimeBreakdown';
 import { MistakeResolutionOverview } from '@/components/analytics/MistakeResolutionOverview';
 import { ConsistencyMetricsCards } from '@/components/analytics/ConsistencyMetricsCards';
 import { ActivityHeatmap } from '@/components/study/ActivityHeatmap';
@@ -94,6 +96,11 @@ export const AnalyticsPage: React.FC = () => {
   const longTermSummary = useMemo(() => {
     return calculateLongTermAnalyticsSummary(sessions, tests, mistakes);
   }, [sessions, tests, mistakes]);
+
+  // Pure domain chapter study time calculations (Feature 26)
+  const chapterStudyTimeSummary = useMemo(() => {
+    return calculateChapterStudyTime(sessions);
+  }, [sessions]);
 
   const hasData = sessions.length > 0 || tests.length > 0 || mistakes.length > 0;
 
@@ -265,6 +272,12 @@ export const AnalyticsPage: React.FC = () => {
                   />
                 </div>
               </div>
+
+              {/* Chapter Study Time Analytics (Feature 26) */}
+              <ChapterStudyTimeBreakdown
+                summary={chapterStudyTimeSummary}
+                onRecordSession={openRecordSession}
+              />
 
               {/* Long-Term Activity Heatmap */}
               <div className="rounded-2xl border bg-card p-5 shadow-xs space-y-4">

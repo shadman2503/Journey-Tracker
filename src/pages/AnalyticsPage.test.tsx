@@ -201,6 +201,7 @@ describe('AnalyticsPage', () => {
     expect(screen.getByTestId('study-velocity-chart')).toBeInTheDocument();
     expect(screen.getByTestId('subject-time-distribution-chart')).toBeInTheDocument();
     expect(screen.getByTestId('mistake-resolution-overview')).toBeInTheDocument();
+    expect(screen.getByTestId('chapter-study-time-container')).toBeInTheDocument();
   });
 
   it('switches between view tabs and filters displayed sections', () => {
