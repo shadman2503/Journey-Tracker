@@ -30,12 +30,15 @@ describe('Syllabus Dataset Integrity', () => {
     }
   });
 
-  it('has positive ordering numbers for every topic', () => {
+  it('has positive ordering numbers and valid syllabus tags for every topic', () => {
+    const validTags = new Set(['unchanged', 'added', 'removed']);
     for (const topic of SYLLABUS_TOPICS) {
       expect(topic.order).toBeGreaterThan(0);
       expect(topic.name.trim()).not.toBe('');
       expect(topic.chapter.trim()).not.toBe('');
       expect(topic.section.trim()).not.toBe('');
+      expect(topic.syllabusTag).toBeDefined();
+      expect(validTags.has(topic.syllabusTag!)).toBe(true);
     }
   });
 });

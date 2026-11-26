@@ -331,40 +331,34 @@ export const DashboardPage: React.FC = () => {
       </div>
 
       {/* Diagnostic & Performance Intelligence Command Center */}
-      <div className='grid grid-cols-1 lg:grid-cols-2 gap-6'>
-        {/* Column 1: Diagnostic Radar & Revision Planner */}
-        <div className='space-y-6'>
-          <WeakAreaDashboardWidget
-            weakAreas={weakAreas}
-            onViewRadar={() => setIsRadarModalOpen(true)}
-            onPracticeTopic={handlePracticeTopic}
-            onViewMistakes={handleViewMistakes}
-          />
+      <div className='space-y-6'>
+        <MockPerformanceDashboardWidget
+          tests={mockTests}
+          onRecordMockTest={() => openMockModal()}
+          onViewAll={() => navigate('/mock-tests')}
+        />
 
-          <RevisionDashboardWidget
-            recommendations={revisionRecommendations}
-            onViewPlan={() => setIsRevisionModalOpen(true)}
-            onStartPractice={handleStartPracticeRevision}
-            onViewMistakes={handleViewMistakes}
-          />
-        </div>
+        <MistakesDashboardWidget
+          mistakes={mistakes}
+          topics={topics}
+          onLogMistake={() => openMistakeRecordModal()}
+          onReviewMistakes={() => openReviewSession()}
+          onViewAll={() => navigate('/mistakes')}
+        />
 
-        {/* Column 2: Mock Performance & Mistake Journal */}
-        <div className='space-y-6'>
-          <MockPerformanceDashboardWidget
-            tests={mockTests}
-            onRecordMockTest={() => openMockModal()}
-            onViewAll={() => navigate('/mock-tests')}
-          />
+        <WeakAreaDashboardWidget
+          weakAreas={weakAreas}
+          onViewRadar={() => setIsRadarModalOpen(true)}
+          onPracticeTopic={handlePracticeTopic}
+          onViewMistakes={handleViewMistakes}
+        />
 
-          <MistakesDashboardWidget
-            mistakes={mistakes}
-            topics={topics}
-            onLogMistake={() => openMistakeRecordModal()}
-            onReviewMistakes={() => openReviewSession()}
-            onViewAll={() => navigate('/mistakes')}
-          />
-        </div>
+        <RevisionDashboardWidget
+          recommendations={revisionRecommendations}
+          onViewPlan={() => setIsRevisionModalOpen(true)}
+          onStartPractice={handleStartPracticeRevision}
+          onViewMistakes={handleViewMistakes}
+        />
       </div>
 
       {/* Journey Milestones Spotlight */}

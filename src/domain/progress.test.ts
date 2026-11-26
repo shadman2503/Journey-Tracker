@@ -2,8 +2,12 @@ import { describe, it, expect } from 'vitest';
 import {
   STATUS_CONFIG,
   STATUS_ORDER,
+  SYLLABUS_TAG_CONFIG,
+  SYLLABUS_TAG_ORDER,
   calculateStatusBreakdown,
+  calculateTagBreakdown,
   getNextStatus,
+  isCoreSyllabusTopic,
 } from './progress';
 import type { SyllabusTopic, TopicProgress } from './types';
 
@@ -75,5 +79,30 @@ describe('Progress Domain Logic', () => {
     expect(getNextStatus('practicing')).toBe('strong');
     expect(getNextStatus('strong')).toBe('needs_revision');
     expect(getNextStatus('needs_revision')).toBe('not_started');
+  });
+
+  it('defines metadata for all syllabus change tags and computes tag breakdown', () => {
+    expect(SYLLABUS_TAG_ORDER).toEqual(['added', 'unchanged', 'removed']);
+    for (const tag of SYLLABUS_TAG_ORDER) {
+      expect(SYLLABUS_TAG_CONFIG[tag].label).toBeTruthy();
+      expect(SYLLABUS_TAG_CONFIG[tag].badgeClass).toBeTruthy();
+    }
+
+    const topics: SyllabusTopic[] = [
+      { id: '1', subjectId: 'math', section: 'S', chapter: 'C', name: 'A', order: 1, syllabusTag: 'added' },
+      { id: '2', subjectId: 'math', section: 'S', chapter: 'C', name: 'B', order: 2, syllabusTag: 'unchanged' },
+      { id: '3', subjectId: 'math', section: 'S', chapter: 'C', name: 'C', order: 3, syllabusTag: 'removed' },
+      { id: '4', subjectId: 'math', section: 'S', chapter: 'C', name: 'D', order: 4 },
+    ];
+
+    expect(isCoreSyllabusTopic(topics[0])).toBe(true);
+    expect(isCoreSyllabusTopic(topics[2])).toBe(false);
+    expect(calculateTagBreakdown(topics)).toEqual({
+      added: 1,
+      unchanged: 2,
+      removed: 1,
+      core: 3,
+      total: 4,
+    });
   });
 });

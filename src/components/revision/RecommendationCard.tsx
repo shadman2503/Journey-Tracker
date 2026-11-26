@@ -78,7 +78,7 @@ export const RecommendationCard: React.FC<RecommendationCardProps> = ({
               {item.subjectId}
             </span>
             <span
-              className={`inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-md border ${typeConfig.badge}`}
+              className={`inline-flex items-center gap-1 whitespace-nowrap text-[11px] font-semibold px-2 py-0.5 rounded-md border ${typeConfig.badge}`}
             >
               <TypeIcon className="h-3 w-3" />
               <span>{typeConfig.label}</span>

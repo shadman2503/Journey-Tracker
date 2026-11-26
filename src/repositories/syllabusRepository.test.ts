@@ -11,9 +11,9 @@ describe('StaticSyllabusRepository', () => {
     expect(subjects.map((s) => s.id)).toContain('cse');
   });
 
-  it('retrieves all 161 syllabus topics', async () => {
+  it('retrieves all 172 syllabus topics', async () => {
     const topics = await repo.getAllTopics();
-    expect(topics).toHaveLength(161);
+    expect(topics).toHaveLength(172);
   });
 
   it('retrieves subject by ID accurately', async () => {

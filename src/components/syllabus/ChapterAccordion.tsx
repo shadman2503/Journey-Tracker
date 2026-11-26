@@ -124,7 +124,14 @@ export const ChapterAccordion: React.FC<ChapterAccordionProps> = ({
                     </button>
 
                     {isExpanded && (
-                      <div className="p-3 pt-0 grid gap-2 sm:grid-cols-1 md:grid-cols-2">
+                      <div
+                        className={cn(
+                          'p-3 pt-0 grid gap-2.5',
+                          chapter.topics.length === 1
+                            ? 'grid-cols-1'
+                            : 'grid-cols-1 lg:grid-cols-2',
+                        )}
+                      >
                         {chapter.topics.map((topic) => (
                           <TopicCard key={topic.id} topic={topic} />
                         ))}

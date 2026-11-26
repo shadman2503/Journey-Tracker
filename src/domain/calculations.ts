@@ -7,8 +7,13 @@ import type {
   TopicStatus,
 } from '@/domain/types';
 import { SUBJECTS_META } from '@/domain/syllabusData';
+import { isCoreSyllabusTopic } from '@/domain/progress';
 import { calculateStreak } from './streak';
 export { calculateStreak };
+
+export interface ProgressCalculationOptions {
+  includeRemoved?: boolean;
+}
 
 export const STATUS_WEIGHTS: Record<TopicStatus, number> = {
   strong: 1.0,
@@ -44,8 +49,12 @@ export function calculateSubjectProgress(
   subjectName: string,
   topics: SyllabusTopic[],
   progressMap: Record<string, TopicProgress>,
+  options: ProgressCalculationOptions = {},
 ): SubjectProgressSummary {
-  const subjectTopics = topics.filter((t) => t.subjectId === subjectId);
+  const includeRemoved = options.includeRemoved ?? false;
+  const subjectTopics = topics.filter(
+    (t) => t.subjectId === subjectId && (includeRemoved || isCoreSyllabusTopic(t)),
+  );
   const total = subjectTopics.length;
 
   let completed = 0;
@@ -100,7 +109,9 @@ export function calculateOverallProgress(
   allTopics: SyllabusTopic[],
   progressMap: Record<string, TopicProgress>,
   subjectsList: { id: SubjectId; name: string }[] = SUBJECTS_META,
+  options: ProgressCalculationOptions = {},
 ): OverallProgressSummary {
+  const includeRemoved = options.includeRemoved ?? false;
   const subjectSummaries: Partial<Record<SubjectId, SubjectProgressSummary>> = {};
 
   let totalTopics = 0;
@@ -116,6 +127,7 @@ export function calculateOverallProgress(
       sub.name,
       allTopics,
       progressMap,
+      options,
     );
     subjectSummaries[sub.id] = summary;
 
@@ -126,7 +138,9 @@ export function calculateOverallProgress(
     notStartedTopics += summary.notStartedTopics;
 
     // Sum individual topic weights from the subject topics
-    const subTopics = allTopics.filter((t) => t.subjectId === sub.id);
+    const subTopics = allTopics.filter(
+      (t) => t.subjectId === sub.id && (includeRemoved || isCoreSyllabusTopic(t)),
+    );
     for (const t of subTopics) {
       const status: TopicStatus = progressMap[t.id]?.status ?? 'not_started';
       totalWeightedScore += STATUS_WEIGHTS[status] ?? 0;

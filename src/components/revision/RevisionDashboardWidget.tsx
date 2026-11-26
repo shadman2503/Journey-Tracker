@@ -33,7 +33,7 @@ export const RevisionDashboardWidget: React.FC<
   onViewAll,
   onStartPractice,
   onViewMistakes,
-  maxItems = 3,
+  maxItems = 4,
 }) => {
   const handleOpenPlan = onViewPlan || onViewAll;
   const displayItems = recommendations.slice(0, maxItems);
@@ -111,7 +111,7 @@ export const RevisionDashboardWidget: React.FC<
         </div>
       ) : (
         <div className='space-y-3'>
-          <div className='grid gap-4 grid-cols-1 md:grid-cols-2 lg:grid-cols-3'>
+          <div className='grid gap-4 grid-cols-1 lg:grid-cols-2'>
             {displayItems.map((item) => (
               <RecommendationCard
                 key={item.id}

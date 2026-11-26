@@ -71,6 +71,28 @@ describe('calculateSubjectProgress', () => {
     expect(summary.totalTopics).toBe(0);
     expect(summary.percentage).toBe(0);
   });
+
+  it('excludes removed topics by default and includes them when includeRemoved is true', () => {
+    const taggedTopics: SyllabusTopic[] = [
+      { id: 'm1', subjectId: 'math', section: 'S', chapter: 'C', name: 'T1', order: 1, syllabusTag: 'unchanged' },
+      { id: 'm2', subjectId: 'math', section: 'S', chapter: 'C', name: 'T2', order: 2, syllabusTag: 'added' },
+      { id: 'm3', subjectId: 'math', section: 'S', chapter: 'C', name: 'T3', order: 3, syllabusTag: 'removed' },
+    ];
+    const progressMap: Record<string, TopicProgress> = {
+      m1: { topicId: 'm1', status: 'strong', updatedAt: '' },
+      m2: { topicId: 'm2', status: 'strong', updatedAt: '' },
+    };
+
+    const coreSummary = calculateSubjectProgress('math', 'Mathematics', taggedTopics, progressMap);
+    expect(coreSummary.totalTopics).toBe(2);
+    expect(coreSummary.percentage).toBe(100);
+
+    const combinedSummary = calculateSubjectProgress('math', 'Mathematics', taggedTopics, progressMap, {
+      includeRemoved: true,
+    });
+    expect(combinedSummary.totalTopics).toBe(3);
+    expect(combinedSummary.percentage).toBe(67);
+  });
 });
 
 describe('calculateOverallProgress', () => {

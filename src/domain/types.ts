@@ -17,6 +17,8 @@ export type TopicStatus =
   | 'strong'
   | 'needs_revision';
 
+export type SyllabusChangeTag = 'unchanged' | 'added' | 'removed';
+
 export interface SyllabusTopic {
   id: string;
   subjectId: SubjectId;
@@ -24,6 +26,8 @@ export interface SyllabusTopic {
   chapter: string;
   name: string;
   order: number;
+  syllabusTag?: SyllabusChangeTag;
+  syllabusNote?: string;
 }
 
 export type Topic = SyllabusTopic;

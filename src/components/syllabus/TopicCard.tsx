@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import type { SyllabusTopic } from '@/domain/types';
+import { getTopicSyllabusTag, SYLLABUS_TAG_CONFIG } from '@/domain/progress';
 import { useTopicProgressStore } from '@/stores/useTopicProgressStore';
 import { StatusSelector } from './StatusSelector';
 import { TopicNotesModal } from './TopicNotesModal';
@@ -19,18 +20,45 @@ export const TopicCard: React.FC<TopicCardProps> = ({ topic }) => {
   const setNotes = useTopicProgressStore((state) => state.setNotes);
 
   const hasNotes = Boolean(notes && notes.trim().length > 0);
+  const syllabusTag = getTopicSyllabusTag(topic);
+  const tagConfig = SYLLABUS_TAG_CONFIG[syllabusTag];
+  const isRemoved = syllabusTag === 'removed';
 
   return (
     <>
-      <div className='flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 p-3.5 rounded-lg border bg-card/60 hover:bg-card hover:border-primary/40 transition-colors'>
+      <div
+        className={cn(
+          'flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 p-3.5 rounded-lg border transition-colors',
+          isRemoved
+            ? 'bg-muted/30 opacity-80 hover:opacity-100 hover:bg-card/70 hover:border-border'
+            : 'bg-card/60 hover:bg-card hover:border-primary/40',
+        )}
+      >
         <div className='flex items-start gap-3 min-w-0 flex-1'>
           <span className='flex-shrink-0 inline-flex items-center justify-center h-6 w-6 rounded-full bg-muted text-[11px] font-semibold text-muted-foreground mt-0.5'>
             {topic.order}
           </span>
           <div className='space-y-1 min-w-0'>
-            <h4 className='text-sm font-medium text-foreground leading-snug'>
-              {topic.name}
-            </h4>
+            <div className='flex flex-wrap items-center gap-2'>
+              <h4 className='text-sm font-medium text-foreground leading-snug'>
+                {topic.name}
+              </h4>
+              <span
+                className={cn(
+                  'inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-semibold border',
+                  tagConfig.badgeClass,
+                )}
+                title={tagConfig.priorityLabel}
+              >
+                <span
+                  className={cn(
+                    'h-1.5 w-1.5 rounded-full',
+                    tagConfig.dotColorClass,
+                  )}
+                />
+                {tagConfig.shortLabel}
+              </span>
+            </div>
             <div className='flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground'>
               <span className='px-1.5 py-0.5 rounded bg-muted/80 text-[11px]'>
                 {topic.section}
@@ -38,6 +66,11 @@ export const TopicCard: React.FC<TopicCardProps> = ({ topic }) => {
               <span>&bull;</span>
               <span className='text-[11px]'>{topic.chapter}</span>
             </div>
+            {topic.syllabusNote && (
+              <p className='text-[11px] text-muted-foreground/90 leading-snug'>
+                {topic.syllabusNote}
+              </p>
+            )}
           </div>
         </div>
 

@@ -4,14 +4,20 @@ import { syllabusRepository } from '@/repositories/syllabusRepository';
 import type {
   SubjectId,
   SubjectMeta,
+  SyllabusChangeTag,
   SyllabusTopic,
   TopicStatus,
 } from '@/domain/types';
 import type { SectionGroup } from '@/repositories/interfaces';
 import {
   calculateStatusBreakdown,
+  calculateTagBreakdown,
+  getTopicSyllabusTag,
+  isCoreSyllabusTopic,
   STATUS_CONFIG,
   STATUS_ORDER,
+  SYLLABUS_TAG_CONFIG,
+  SYLLABUS_TAG_ORDER,
 } from '@/domain/progress';
 import { calculateTopicProgressPercentage } from '@/domain/calculations';
 import { useTopicProgressStore } from '@/stores/useTopicProgressStore';
@@ -23,6 +29,8 @@ import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { BookOpen, SearchX, Filter } from 'lucide-react';
 import { cn } from '@/lib/utils';
+
+type SyllabusTagFilter = 'all' | 'core' | SyllabusChangeTag;
 
 export const SyllabusPage: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -44,6 +52,10 @@ export const SyllabusPage: React.FC = () => {
   const [selectedStatusFilter, setSelectedStatusFilter] = useState<
     'all' | TopicStatus
   >('all');
+  const [selectedTagFilter, setSelectedTagFilter] =
+    useState<SyllabusTagFilter>('all');
+  const [includeRemovedInProgress, setIncludeRemovedInProgress] =
+    useState<boolean>(false);
   const [loading, setLoading] = useState<boolean>(true);
 
   // Sync state if URL search param changes externally
@@ -108,19 +120,29 @@ export const SyllabusPage: React.FC = () => {
     [currentSubject],
   );
 
-  // Flatten all topics for current subject to compute breakdown
+  // Flatten all topics for current subject to compute breakdowns
   const currentSubjectTopics = useMemo(() => {
     return sections.flatMap((sec) => sec.chapters.flatMap((ch) => ch.topics));
   }, [sections]);
 
+  const tagBreakdown = useMemo(() => {
+    return calculateTagBreakdown(currentSubjectTopics);
+  }, [currentSubjectTopics]);
+
+  const progressTopics = useMemo(() => {
+    return includeRemovedInProgress
+      ? currentSubjectTopics
+      : currentSubjectTopics.filter(isCoreSyllabusTopic);
+  }, [currentSubjectTopics, includeRemovedInProgress]);
+
   const statusBreakdown = useMemo(() => {
-    return calculateStatusBreakdown(currentSubjectTopics, progressMap);
-  }, [currentSubjectTopics, progressMap]);
+    return calculateStatusBreakdown(progressTopics, progressMap);
+  }, [progressTopics, progressMap]);
 
   const subjectPercentage = useMemo(() => {
     return calculateTopicProgressPercentage(
-      currentSubjectTopics.length,
-      currentSubjectTopics.map(
+      progressTopics.length,
+      progressTopics.map(
         (t) =>
           progressMap[t.id] ?? {
             topicId: t.id,
@@ -129,39 +151,50 @@ export const SyllabusPage: React.FC = () => {
           },
       ),
     );
-  }, [currentSubjectTopics, progressMap]);
+  }, [progressTopics, progressMap]);
 
-  // Filter sections by selectedStatusFilter
+  const matchesTopicFilters = useMemo(() => {
+    return (topic: SyllabusTopic) => {
+      const statusMatches =
+        selectedStatusFilter === 'all' ||
+        (progressMap[topic.id]?.status ?? 'not_started') ===
+          selectedStatusFilter;
+      if (!statusMatches) return false;
+
+      if (selectedTagFilter === 'all') return true;
+      if (selectedTagFilter === 'core') return isCoreSyllabusTopic(topic);
+      return getTopicSyllabusTag(topic) === selectedTagFilter;
+    };
+  }, [selectedStatusFilter, selectedTagFilter, progressMap]);
+
+  // Filter sections by status & syllabus tag
   const filteredSections = useMemo(() => {
-    if (selectedStatusFilter === 'all') return sections;
+    if (selectedStatusFilter === 'all' && selectedTagFilter === 'all') {
+      return sections;
+    }
     return sections
       .map((sec) => ({
         ...sec,
         chapters: sec.chapters
           .map((ch) => ({
             ...ch,
-            topics: ch.topics.filter(
-              (t) =>
-                (progressMap[t.id]?.status ?? 'not_started') ===
-                selectedStatusFilter,
-            ),
+            topics: ch.topics.filter(matchesTopicFilters),
           }))
           .filter((ch) => ch.topics.length > 0),
       }))
       .filter((sec) => sec.chapters.length > 0);
-  }, [sections, selectedStatusFilter, progressMap]);
+  }, [sections, selectedStatusFilter, selectedTagFilter, matchesTopicFilters]);
 
-  // Filter search results by selectedStatusFilter
+  // Filter search results by status & syllabus tag
   const filteredSearchResults = useMemo(() => {
-    if (selectedStatusFilter === 'all') return searchResults;
-    return searchResults.filter(
-      (t) =>
-        (progressMap[t.id]?.status ?? 'not_started') === selectedStatusFilter,
-    );
-  }, [searchResults, selectedStatusFilter, progressMap]);
+    if (selectedStatusFilter === 'all' && selectedTagFilter === 'all') {
+      return searchResults;
+    }
+    return searchResults.filter(matchesTopicFilters);
+  }, [searchResults, selectedStatusFilter, selectedTagFilter, matchesTopicFilters]);
 
   return (
-    <div className='space-y-6 max-w-5xl mx-auto'>
+    <div className='space-y-6 max-w-7xl mx-auto'>
       {/* Header */}
       <div className='flex flex-col gap-1.5'>
         <div className='flex items-center gap-2 text-primary font-medium text-sm'>
@@ -186,6 +219,7 @@ export const SyllabusPage: React.FC = () => {
             handleSelectSubject(id);
             setSearchQuery('');
             setSelectedStatusFilter('all');
+            setSelectedTagFilter('all');
           }}
         />
       )}
@@ -253,6 +287,69 @@ export const SyllabusPage: React.FC = () => {
         </div>
       </div>
 
+      {/* Syllabus Priority / Diff Tag Filter Pills */}
+      <div className='flex flex-wrap items-center gap-1.5 text-xs'>
+        <span className='text-muted-foreground font-medium mr-1'>
+          Syllabus Priority:
+        </span>
+        <button
+          type='button'
+          onClick={() => setSelectedTagFilter('all')}
+          className={cn(
+            'px-2.5 py-1 rounded-full font-medium transition-colors border flex items-center gap-1.5',
+            selectedTagFilter === 'all'
+              ? 'bg-foreground text-background border-foreground font-semibold'
+              : 'bg-muted/60 text-muted-foreground border-transparent hover:bg-muted',
+          )}
+        >
+          <span>All Topics ({tagBreakdown.total})</span>
+        </button>
+        <button
+          type='button'
+          onClick={() =>
+            setSelectedTagFilter(
+              selectedTagFilter === 'core' ? 'all' : 'core',
+            )
+          }
+          className={cn(
+            'px-2.5 py-1 rounded-full font-medium transition-colors border flex items-center gap-1.5',
+            selectedTagFilter === 'core'
+              ? 'bg-primary text-primary-foreground border-primary font-semibold'
+              : 'bg-muted/60 text-muted-foreground border-transparent hover:bg-muted',
+          )}
+        >
+          <span>Core 25–26 ({tagBreakdown.core})</span>
+        </button>
+
+        {SYLLABUS_TAG_ORDER.map((tagKey) => {
+          const config = SYLLABUS_TAG_CONFIG[tagKey];
+          const count = tagBreakdown[tagKey];
+          const isSelected = selectedTagFilter === tagKey;
+
+          return (
+            <button
+              key={tagKey}
+              type='button'
+              onClick={() =>
+                setSelectedTagFilter(isSelected ? 'all' : tagKey)
+              }
+              className={cn(
+                'px-2.5 py-1 rounded-full font-medium transition-colors border flex items-center gap-1.5',
+                isSelected
+                  ? cn(config.badgeClass, 'font-semibold border-current shadow-sm')
+                  : 'bg-muted/60 text-muted-foreground border-transparent hover:bg-muted',
+              )}
+            >
+              <span
+                className={cn('h-1.5 w-1.5 rounded-full', config.dotColorClass)}
+              />
+              <span>{config.label}</span>
+              <span className='opacity-80'>({count})</span>
+            </button>
+          );
+        })}
+      </div>
+
       {/* Subject Description & Mastery Breakdown Card */}
       {currentSubject && !searchQuery && (
         <div className='p-4 sm:p-5 rounded-xl border bg-card/60 space-y-3.5'>
@@ -271,13 +368,28 @@ export const SyllabusPage: React.FC = () => {
               </p>
             </div>
 
-            <div className='flex items-baseline gap-2 self-start md:self-auto flex-shrink-0'>
-              <span className='text-xs text-muted-foreground font-medium'>
-                Subject Completion:
-              </span>
-              <span className='text-xl font-bold text-foreground'>
-                {subjectPercentage}%
-              </span>
+            <div className='flex flex-col items-start md:items-end gap-1 flex-shrink-0'>
+              <div className='flex items-baseline gap-2'>
+                <span className='text-xs text-muted-foreground font-medium'>
+                  Subject Completion:
+                </span>
+                <span className='text-xl font-bold text-foreground'>
+                  {subjectPercentage}%
+                </span>
+              </div>
+              {tagBreakdown.removed > 0 && (
+                <button
+                  type='button'
+                  onClick={() =>
+                    setIncludeRemovedInProgress((prev) => !prev)
+                  }
+                  className='text-[11px] text-muted-foreground hover:text-foreground underline underline-offset-2 transition-colors'
+                >
+                  {includeRemovedInProgress
+                    ? 'Scope: Combined (24–25 + 25–26) · Switch to Core'
+                    : 'Scope: Core (25–26) · Include 24–25 removed'}
+                </button>
+              )}
             </div>
           </div>
 
@@ -307,7 +419,8 @@ export const SyllabusPage: React.FC = () => {
                 </span>
               </div>
               <span className='text-xs text-muted-foreground font-medium'>
-                {currentSubjectTopics.length} Total Topics
+                {progressTopics.length}{' '}
+                {includeRemovedInProgress ? 'Total Topics' : 'Core Topics'}
               </span>
             </div>
           </div>
@@ -358,6 +471,7 @@ export const SyllabusPage: React.FC = () => {
                 onClick={() => {
                   setSearchQuery('');
                   setSelectedStatusFilter('all');
+                  setSelectedTagFilter('all');
                 }}
                 className='text-xs'
               >
@@ -365,31 +479,43 @@ export const SyllabusPage: React.FC = () => {
               </Button>
             </div>
           ) : (
-            <div className='grid gap-2.5 sm:grid-cols-1 md:grid-cols-2'>
+            <div
+              className={cn(
+                'grid gap-2.5',
+                filteredSearchResults.length === 1
+                  ? 'grid-cols-1'
+                  : 'grid-cols-1 lg:grid-cols-2',
+              )}
+            >
               {filteredSearchResults.map((topic) => (
                 <TopicCard key={topic.id} topic={topic} />
               ))}
             </div>
           )}
         </div>
-      ) : selectedStatusFilter !== 'all' && filteredSections.length === 0 ? (
+      ) : (selectedStatusFilter !== 'all' || selectedTagFilter !== 'all') &&
+        filteredSections.length === 0 ? (
         /* Empty Filter View */
         <div className='py-12 px-4 text-center rounded-xl border border-dashed bg-card/40 space-y-3'>
           <Filter className='h-8 w-8 text-muted-foreground mx-auto' />
           <div className='space-y-1'>
             <p className='font-medium text-sm text-foreground'>
-              No topics with status &ldquo;
-              {STATUS_CONFIG[selectedStatusFilter].label}&rdquo;
+              {selectedStatusFilter !== 'all'
+                ? `No topics with status “${STATUS_CONFIG[selectedStatusFilter].label}”`
+                : 'No matching topics for selected priority filter'}
             </p>
             <p className='text-xs text-muted-foreground'>
-              None of the {currentSubject?.name} topics are currently marked as{' '}
-              {STATUS_CONFIG[selectedStatusFilter].label}.
+              Try clearing or adjusting your active filters in{' '}
+              {currentSubject?.name}.
             </p>
           </div>
           <Button
             variant='outline'
             size='sm'
-            onClick={() => setSelectedStatusFilter('all')}
+            onClick={() => {
+              setSelectedStatusFilter('all');
+              setSelectedTagFilter('all');
+            }}
             className='text-xs'
           >
             Show All Topics

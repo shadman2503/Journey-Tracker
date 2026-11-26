@@ -1,4 +1,90 @@
-import type { SyllabusTopic, TopicProgress, TopicStatus } from './types';
+import type {
+  SyllabusChangeTag,
+  SyllabusTopic,
+  TopicProgress,
+  TopicStatus,
+} from './types';
+
+export interface SyllabusTagConfig {
+  label: string;
+  shortLabel: string;
+  priorityLabel: string;
+  description: string;
+  badgeClass: string;
+  dotColorClass: string;
+}
+
+export const SYLLABUS_TAG_ORDER: SyllabusChangeTag[] = [
+  'added',
+  'unchanged',
+  'removed',
+];
+
+export const SYLLABUS_TAG_CONFIG: Record<SyllabusChangeTag, SyllabusTagConfig> = {
+  added: {
+    label: 'Added (25–26)',
+    shortLabel: 'Added · 25–26',
+    priorityLabel: 'High Priority · New',
+    description: 'Newly added in the 2025–2026 syllabus',
+    badgeClass:
+      'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800',
+    dotColorClass: 'bg-emerald-500',
+  },
+  unchanged: {
+    label: 'Unchanged',
+    shortLabel: 'Unchanged',
+    priorityLabel: 'Core · High Priority',
+    description: 'Present in both 2024–2025 and 2025–2026 syllabi',
+    badgeClass:
+      'bg-sky-50 text-sky-700 dark:bg-sky-950/60 dark:text-sky-300 border-sky-200 dark:border-sky-800',
+    dotColorClass: 'bg-sky-500',
+  },
+  removed: {
+    label: 'Removed (24–25)',
+    shortLabel: 'Removed · 24–25',
+    priorityLabel: 'Low Priority · Dropped',
+    description: 'Present in 2024–2025, removed in 2025–2026',
+    badgeClass:
+      'bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300 border-rose-200 dark:border-rose-800',
+    dotColorClass: 'bg-rose-500',
+  },
+};
+
+export function getTopicSyllabusTag(topic: SyllabusTopic): SyllabusChangeTag {
+  return topic.syllabusTag ?? 'unchanged';
+}
+
+export function isCoreSyllabusTopic(topic: SyllabusTopic): boolean {
+  return getTopicSyllabusTag(topic) !== 'removed';
+}
+
+export interface TagBreakdown {
+  added: number;
+  unchanged: number;
+  removed: number;
+  core: number;
+  total: number;
+}
+
+export function calculateTagBreakdown(topics: SyllabusTopic[]): TagBreakdown {
+  const counts: TagBreakdown = {
+    added: 0,
+    unchanged: 0,
+    removed: 0,
+    core: 0,
+    total: topics.length,
+  };
+
+  for (const topic of topics) {
+    const tag = getTopicSyllabusTag(topic);
+    counts[tag] += 1;
+    if (tag !== 'removed') {
+      counts.core += 1;
+    }
+  }
+
+  return counts;
+}
 
 export interface StatusConfig {
   label: string;

@@ -80,7 +80,7 @@ describe('DashboardPage', () => {
     expect(screen.getByText('Study Time')).toBeInTheDocument();
 
     await waitFor(() => {
-      expect(screen.getByText(/161 topics/i)).toBeInTheDocument();
+      expect(screen.getByText(/152 topics/i)).toBeInTheDocument();
     });
   });
 
@@ -124,8 +124,8 @@ describe('DashboardPage', () => {
     );
 
     await waitFor(() => {
-      // 1 strong topic out of 161 total topics = ~1%
-      expect(screen.getByText('1 of 161 topics mastered')).toBeInTheDocument();
+      // 1 strong topic out of 152 core topics = ~1%
+      expect(screen.getByText('1 of 152 topics mastered')).toBeInTheDocument();
     });
   });
 

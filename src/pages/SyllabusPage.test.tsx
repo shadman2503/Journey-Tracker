@@ -124,7 +124,7 @@ describe('SyllabusPage', () => {
 
     await waitFor(() => {
       expect(screen.queryByText('Loading syllabus...')).not.toBeInTheDocument();
-      expect(screen.getByText(/All \(38\)/i)).toBeInTheDocument();
+      expect(screen.getByText(/^All \(34\)$/i)).toBeInTheDocument();
       expect(screen.getByText(/0 Strong/i)).toBeInTheDocument();
     });
 
@@ -205,9 +205,47 @@ describe('SyllabusPage', () => {
     await waitFor(() => {
       expect(screen.queryByText('Loading syllabus...')).not.toBeInTheDocument();
       expect(screen.getByText('Subject Completion:')).toBeInTheDocument();
-      // 1 strong topic out of 38 math topics = ~3%
+      // 1 strong topic out of 33 core math topics = ~3%
       expect(screen.getByText('3%')).toBeInTheDocument();
       expect(screen.getByRole('progressbar')).toBeInTheDocument();
+    });
+  });
+
+  it('filters topics by syllabus priority tag and toggles core vs combined progress scope', async () => {
+    render(
+      <MemoryRouter initialEntries={['/syllabus?subject=math']}>
+        <SyllabusPage />
+      </MemoryRouter>,
+    );
+
+    await waitFor(() => {
+      expect(screen.queryByText('Loading syllabus...')).not.toBeInTheDocument();
+      expect(screen.getByText(/All Topics \(39\)/i)).toBeInTheDocument();
+      expect(screen.getByText(/34 Core Topics/i)).toBeInTheDocument();
+    });
+
+    // Filter to Added (25-26) topics in Math (Graph of a Function)
+    const addedFilter = screen.getByRole('button', {
+      name: /Added \(25–26\)\s*\(1\)/i,
+    });
+    fireEvent.click(addedFilter);
+
+    await waitFor(() => {
+      expect(
+        screen.getByText(/ফাংশনের লেখচিত্র \(Graph of a Function\)/i),
+      ).toBeInTheDocument();
+      expect(screen.getByText(/Added · 25–26/i)).toBeInTheDocument();
+    });
+
+    // Toggle progress scope from Core (33) to Combined (39)
+    const scopeToggle = screen.getByRole('button', {
+      name: /Scope: Core \(25–26\)/i,
+    });
+    fireEvent.click(scopeToggle);
+
+    await waitFor(() => {
+      expect(screen.getByText(/39 Total Topics/i)).toBeInTheDocument();
+      expect(screen.getByText(/^All \(39\)$/i)).toBeInTheDocument();
     });
   });
 });

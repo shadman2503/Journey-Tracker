@@ -154,9 +154,9 @@ describe('chapterStudyTime domain', () => {
   it('works with real SYLLABUS_TOPICS dataset', () => {
     const summary = calculateChapterStudyTime([]);
     expect(summary.totalChaptersCount).toBeGreaterThan(50);
-    expect(summary.bySubject.math.totalChapters).toBe(36);
-    expect(summary.bySubject.physics.totalChapters).toBe(36);
-    expect(summary.bySubject.chemistry.totalChapters).toBe(29);
+    expect(summary.bySubject.math.totalChapters).toBe(37);
+    expect(summary.bySubject.physics.totalChapters).toBe(39);
+    expect(summary.bySubject.chemistry.totalChapters).toBe(32);
     expect(summary.bySubject.english.totalChapters).toBe(11);
     expect(summary.bySubject.cse.totalChapters).toBe(13);
   });
