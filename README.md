@@ -13,12 +13,14 @@ Turn an overwhelming syllabus into a visible, measurable, and motivating daily p
 - **Top Metric Cards:** Instant visibility into overall syllabus completion percentage, active study streak, total preparation hours, and questions solved.
 - **Subject Mastery Grid:** High-level mastery distribution across all 5 exam subjects (Mathematics, Physics, Chemistry, English, Computer Science).
 - **Interactive Study Heatmap:** GitHub-style preparation activity heatmap visualizing daily study consistency, duration, and question volume over time.
-- **Diagnostic Widgets:** Quick overview of weak area alerts, due revision items, recent mock test trajectory, and unresolved mistakes.
+- **Diagnostic Widgets:** Structured full-width command center rows for **Mock Test Performance** and **Mistake Journal & Hotspots**, followed by two-column **Weak Area Radar** and **Revision Recommendations** (capped at 4 due items with an **Open Full Plan** shortcut when more exist).
 
 ### 2. Comprehensive Syllabus Explorer
-- **Complete DUET Syllabus:** Structured hierarchy across subjects, sections, chapters, and topics.
+- **Complete DUET Syllabus (2024–2025 & 2025–2026):** Structured hierarchy across subjects, sections, chapters, and **172 topics** (152 Core 2025–2026 topics plus 20 topics removed after 2024–2025).
+- **Syllabus Diff & Priority Tags:** Every topic is tagged as `Unchanged`, `Added · 25–26`, or `Removed · 24–25` (with subtopic diff notes where applicable) so you can prioritize high-yield topics before the 2026–2027 syllabus releases.
+- **Core vs. Combined Progress Scope:** Toggle subject completion between **Core (25–26)** readiness and **Combined (24–25 + 25–26)** coverage without losing historical records.
 - **5-Stage Topic Progress Tracking:** Categorize every syllabus topic as `Not Started`, `Learning`, `Practicing`, `Strong`, or `Needs Revision`.
-- **Search & Filter:** Instant topic search across English and Bengali topic titles with status filter tabs.
+- **Search & Multi-Axis Filtering:** Instant topic search across English and Bengali topic titles combined with status filter tabs and **Syllabus Priority** filter pills (`All Topics`, `Core 25–26`, `Added (25–26)`, `Unchanged`, `Removed (24–25)`).
 - **Topic Revision Notes:** Attach personal study reflections, formula reminders, and revision notes to any topic.
 
 ### 3. Study Session Logger & History
@@ -49,7 +51,7 @@ Turn an overwhelming syllabus into a visible, measurable, and motivating daily p
 
 ### 8. Analytics & Long-Term Performance
 - **Consistency Metrics:** Detailed analysis of weekly study frequency, average daily study volume, and question pace.
-- **Subject Time Allocation:** Visual distribution of study hours across Mathematics, Physics, Chemistry, English, and CSE.
+- **Subject & Chapter Time Allocation:** Visual distribution of study hours across Mathematics, Physics, Chemistry, English, and CSE, plus chapter-level study time breakdowns and comparisons.
 - **Cumulative Prep Growth:** Dual-axis visualization showing preparation hours and question volume growth over time.
 - **Accuracy Comparison:** Comparison between practice session accuracy and exam-condition mock test accuracy.
 
@@ -105,6 +107,7 @@ src/
 ├── domain/              # Pure Domain Logic Layer: zero UI/DB dependencies
 │   ├── activityHeatmap.ts
 │   ├── calculations.ts
+│   ├── chapterStudyTime.ts
 │   ├── countdown.ts
 │   ├── longTermAnalytics.ts
 │   ├── milestones.ts
@@ -177,7 +180,7 @@ Run all tests:
 npm run test
 ```
 
-Current test coverage includes **74 test suites and 536 tests passing** covering:
+Current test coverage includes **76 test files and 552 tests passing** covering:
 - Domain calculation algorithms (streaks, syllabus progress percentages, weak area detection, revision scoring).
 - Mock test metrics, negative marking calculations, and trend aggregation.
 - Mistake filtering, categorization, and recurrence detection.
